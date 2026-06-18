@@ -1,3 +1,6 @@
+<img width="1187" height="267" alt="image" src="https://github.com/user-attachments/assets/3fc5b28a-92a3-4537-8a9d-4819502d22da" />
+
+
 # ThinkLoop · 多功能 AI 工具箱
 
 ## 设计动机：
@@ -26,6 +29,9 @@
 ---
 
 ## 功能一：审核-反思对话
+
+<img width="1847" height="956" alt="image" src="https://github.com/user-attachments/assets/6055ce18-c2b7-4341-b9a1-308930f5d0cb" />
+
 
 ### 核心流程
 
@@ -57,6 +63,9 @@
 5. 每条回复下方可展开「审核报告」查看每轮评分与问题详情
 
 ### 设置面板
+<img width="820" height="325" alt="image" src="https://github.com/user-attachments/assets/3c9698d7-9335-4a5c-acae-fb05a131cb87" />
+
+<img width="825" height="646" alt="image" src="https://github.com/user-attachments/assets/58ebeff4-9d46-4437-b103-39e9ab708164" />
 
 侧边栏底部入口：
 
@@ -68,6 +77,7 @@
 ---
 
 ## 功能二：AI 翻译
+<img width="1852" height="955" alt="image" src="https://github.com/user-attachments/assets/4bd88771-b7a9-41cc-b70f-0c98019e79a9" />
 
 ### 主要特性
 
@@ -93,6 +103,7 @@
 ---
 
 ## 功能三：提示词管理
+<img width="1845" height="748" alt="image" src="https://github.com/user-attachments/assets/34fe877d-b420-4a08-bcda-2ac722be3844" />
 
 ### 主要特性
 
