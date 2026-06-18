@@ -1,0 +1,16 @@
+[
+  {
+    "id": "qianwen",
+    "name": "千问",
+    "baseURL": "http://127.0.0.1:1234/v1",
+    "apiKey": "123123",
+    "model": "lmstudio-community/Qwen3.5-9B-GGUF-no-thinking"
+  },
+  {
+    "id": "gemma",
+    "name": "gemma",
+    "baseURL": "http://127.0.0.1:1234/v1",
+    "apiKey": "123",
+    "model": "google/gemma-4-e4b"
+  }
+]

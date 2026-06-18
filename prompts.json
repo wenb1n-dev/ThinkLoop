@@ -1,0 +1,18 @@
+{
+  "prompts": [
+    {
+      "id": "prompt_1781710465945_2",
+      "name": "测试",
+      "content": "#角色\n你是一个 xxxxx",
+      "createdAt": 1781710465945,
+      "updatedAt": 1781710477819
+    },
+    {
+      "id": "prompt_1781780541268_1",
+      "name": "提示词 2",
+      "content": "请求",
+      "createdAt": 1781780541268,
+      "updatedAt": 1781780545920
+    }
+  ]
+}
