@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
+import { useI18n } from './i18n'
 import type { PromptItem } from '../shared/types'
 
 interface PromptToolsProps {
@@ -9,6 +10,7 @@ interface PromptToolsProps {
 }
 
 export default function PromptTools({ prompts, onCreate, onUpdate, onDelete }: PromptToolsProps) {
+  const { t } = useI18n()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
   const [renamingId, setRenamingId] = useState<string | null>(null)
@@ -23,7 +25,6 @@ export default function PromptTools({ prompts, onCreate, onUpdate, onDelete }: P
     p.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
-  // Auto-select newly created prompt (skip initial load)
   const prevLenRef = useRef(0)
   const hasLoadedRef = useRef(false)
   useEffect(() => {
@@ -50,7 +51,7 @@ export default function PromptTools({ prompts, onCreate, onUpdate, onDelete }: P
   }
 
   function handleAdd() {
-    const name = `提示词 ${prompts.length + 1}`
+    const name = t('prompts.defaultName', { n: prompts.length + 1 })
     const content = ''
     onCreate(name, content)
   }
@@ -88,20 +89,20 @@ export default function PromptTools({ prompts, onCreate, onUpdate, onDelete }: P
     <div className="prompt-tools" onClick={() => setMenuOpenId(null)}>
       <div className="prompt-tools-left" onClick={e => e.stopPropagation()}>
         <div className="prompt-tools-left-header">
-          <span className="prompt-tools-left-title">提示词管理</span>
-          <button className="prompt-tools-add" title="新建提示词" onClick={handleAdd}>+</button>
+          <span className="prompt-tools-left-title">{t('prompts.title')}</span>
+          <button className="prompt-tools-add" title={t('prompts.add.title')} onClick={handleAdd}>+</button>
         </div>
         <div className="prompt-tools-search-wrap">
           <input
             className="prompt-tools-search"
-            placeholder="搜索提示词…"
+            placeholder={t('prompts.search.placeholder')}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
           />
         </div>
         <div className="prompt-tools-list">
           {filtered.length === 0 ? (
-            <div className="prompt-tools-empty">暂无提示词，点击 + 新建</div>
+            <div className="prompt-tools-empty">{t('prompts.empty')}</div>
           ) : (
             filtered.map(p => (
               <div
@@ -135,10 +136,10 @@ export default function PromptTools({ prompts, onCreate, onUpdate, onDelete }: P
                 {menuOpenId === p.id && (
                   <div className="prompt-item-menu">
                     <button className="prompt-item-menu-btn" onClick={() => {
-                      onCreate(`${p.name} (副本)`, p.content)
+                      onCreate(t('prompts.copyName', { name: p.name }), p.content)
                       setMenuOpenId(null)
                     }}>
-                      复制
+                      {t('prompts.menu.copy')}
                     </button>
                     <button
                       className="prompt-item-menu-btn is-danger"
@@ -152,7 +153,7 @@ export default function PromptTools({ prompts, onCreate, onUpdate, onDelete }: P
                         setMenuOpenId(null)
                       }}
                     >
-                      删除
+                      {t('prompts.menu.delete')}
                     </button>
                   </div>
                 )}
@@ -172,14 +173,14 @@ export default function PromptTools({ prompts, onCreate, onUpdate, onDelete }: P
               />
               <div className="prompt-tools-right-actions">
                 <button className={`prompt-tools-btn ${copied ? 'copied' : ''}`} onClick={handleCopy}>
-                  {copied ? '已复制' : '复制'}
+                  {copied ? t('prompts.copied') : t('prompts.copy')}
                 </button>
                 <button
                   className="prompt-tools-btn primary"
                   onClick={handleSave}
                   disabled={!editName.trim() || (editName === selected.name && editContent === selected.content)}
                 >
-                  保存
+                  {t('prompts.save')}
                 </button>
               </div>
             </div>
@@ -187,7 +188,7 @@ export default function PromptTools({ prompts, onCreate, onUpdate, onDelete }: P
               className="prompt-tools-textarea"
               value={editContent}
               onChange={e => setEditContent(e.target.value)}
-              placeholder="在此编辑提示词内容…"
+              placeholder={t('prompts.editor.placeholder')}
             />
           </>
         ) : (
@@ -196,7 +197,7 @@ export default function PromptTools({ prompts, onCreate, onUpdate, onDelete }: P
               <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
               <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
             </svg>
-            <span>选择一个提示词进行编辑</span>
+            <span>{t('prompts.empty.cta')}</span>
           </div>
         )}
       </div>

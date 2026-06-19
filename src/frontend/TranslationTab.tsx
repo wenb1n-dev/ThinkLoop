@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
+import { useI18n } from './i18n'
 import { encrypt, decrypt, resetKey } from './crypto-storage'
 
 interface TranslateConfig {
@@ -70,6 +71,7 @@ function fileToBase64(file: File): Promise<string> {
 }
 
 export default function TranslationTab() {
+  const { t } = useI18n()
   const [mode, setMode] = useState<'text' | 'image'>('text')
   const [sourceText, setSourceText] = useState('')
   const [sourceLang, setSourceLang] = useState<'auto' | 'zh' | 'en'>('auto')
@@ -253,19 +255,18 @@ export default function TranslationTab() {
     } catch {}
   }, [result])
 
-  const langLabels: Record<string, string> = { auto: '自动检测', zh: '中文', en: '英文' }
   const canTranslate = mode === 'text' ? sourceText.trim().length > 0 : image !== null
 
   const renderSourcePanel = () => (
     <div className="translate-panel">
       <div className="translate-panel-header">
-        源文本
+        {t('translate.source.title')}
         <div className="translate-sub-tabs">
           <button className={`translate-sub-tab ${mode === 'text' ? 'active' : ''}`} onClick={() => { setMode('text'); setResult(''); setError('') }}>
-            文本
+            {t('translate.mode.text')}
           </button>
           <button className={`translate-sub-tab ${mode === 'image' ? 'active' : ''}`} onClick={() => { setMode('image'); setResult(''); setError('') }}>
-            图片
+            {t('translate.mode.image')}
           </button>
         </div>
       </div>
@@ -276,10 +277,10 @@ export default function TranslationTab() {
               className="translate-textarea"
               value={sourceText}
               onChange={e => { setSourceText(e.target.value); setResult(''); setError('') }}
-              placeholder="在此粘贴或输入要翻译的文本..."
+              placeholder={t('translate.input.placeholder')}
             />
             {sourceText && (
-              <button className="translate-textarea-clear" onClick={() => { setSourceText(''); setResult(''); setError('') }} title="清除">
+              <button className="translate-textarea-clear" onClick={() => { setSourceText(''); setResult(''); setError('') }} title={t('translate.clear.title')}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18"/>
                   <line x1="6" y1="6" x2="18" y2="18"/>
@@ -299,11 +300,11 @@ export default function TranslationTab() {
             {image ? (
               <div className="translate-image-preview-wrap">
                 <img src={image.preview} alt="Uploaded" />
-                <button className="translate-image-remove" onClick={(e) => { e.stopPropagation(); removeImage() }} aria-label="Remove image">
+                <button className="translate-image-remove" onClick={(e) => { e.stopPropagation(); removeImage() }} aria-label={t('translate.image.removeAria')}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
                 <button className="translate-image-replace" onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click() }}>
-                  替换
+                  {t('translate.image.replace')}
                 </button>
               </div>
             ) : (
@@ -313,8 +314,8 @@ export default function TranslationTab() {
                   <circle cx="8.5" cy="8.5" r="1.5"/>
                   <polyline points="21 15 16 10 5 21"/>
                 </svg>
-                <p className="translate-dropzone-text">拖放、粘贴或点击上传</p>
-                <p className="translate-dropzone-hint">PNG / JPG / WebP</p>
+                <p className="translate-dropzone-text">{t('translate.dropzone.text')}</p>
+                <p className="translate-dropzone-hint">{t('translate.dropzone.hint')}</p>
               </div>
             )}
             <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" style={{ display: 'none' }} onChange={handleFileUpload} />
@@ -329,10 +330,10 @@ export default function TranslationTab() {
               <polyline points="17 8 12 3 7 8"/>
               <line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
-            上传文件
+            {t('translate.upload')}
           </button>
           <input ref={textFileInputRef} type="file" accept=".txt,.md,.json,.html,.htm,.xml,.csv,.srt,.sub" style={{ display: 'none' }} onChange={handleTextFileUpload} />
-          {sourceText && <span className="translate-text-count">{sourceText.length} 字符</span>}
+          {sourceText && <span className="translate-text-count">{t('translate.charCount', { n: sourceText.length })}</span>}
         </div>
       )}
       {mode === 'image' && image && (
@@ -346,11 +347,11 @@ export default function TranslationTab() {
   const renderResultPanel = () => (
     <div className="translate-panel">
       <div className="translate-panel-header">
-        翻译结果
+        {t('translate.result.title')}
         <div className="translate-panel-header-right">
-          {result && <span className="translate-result-lang-badge">{langLabels[targetLang]}</span>}
+          {result && <span className="translate-result-lang-badge">{t(`translate.lang.${targetLang}`)}</span>}
           {result && (
-            <button className="translate-tool-btn translate-copy-header-btn" onClick={handleCopy} title="复制结果">
+            <button className="translate-tool-btn translate-copy-header-btn" onClick={handleCopy} title={t('translate.result.copyTitle')}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
@@ -363,7 +364,7 @@ export default function TranslationTab() {
         {loading ? (
           <div className="translate-panel-loading">
             <span className="translate-btn-spinner" />
-            <span>翻译中...</span>
+            <span>{t('translate.result.loading')}</span>
           </div>
         ) : result ? (
           <div className="translate-result-content">
@@ -385,7 +386,7 @@ export default function TranslationTab() {
               <line x1="2" y1="12" x2="22" y2="12"/>
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
             </svg>
-            <p className="translate-empty-text">翻译结果将显示在此处</p>
+            <p className="translate-empty-text">{t('translate.result.empty')}</p>
           </div>
         )}
       </div>
@@ -396,7 +397,7 @@ export default function TranslationTab() {
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
-            {copied ? '已复制' : '复制'}
+            {copied ? t('translate.result.copied') : t('translate.result.copy')}
           </button>
         </div>
       )}
@@ -408,21 +409,21 @@ export default function TranslationTab() {
       <div className="translate-topbar">
         <div className="translate-lang-row">
           <select value={sourceLang} onChange={e => setSourceLang(e.target.value as any)} className="translate-select">
-            <option value="auto">自动检测</option>
-            <option value="zh">中文</option>
-            <option value="en">英文</option>
+            <option value="auto">{t('translate.lang.auto')}</option>
+            <option value="zh">{t('translate.lang.zh')}</option>
+            <option value="en">{t('translate.lang.en')}</option>
           </select>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="translate-arrow-icon">
             <line x1="5" y1="12" x2="19" y2="12"/>
             <polyline points="12 5 19 12 12 19"/>
           </svg>
           <select value={targetLang} onChange={e => setTargetLang(e.target.value as any)} className="translate-select">
-            <option value="zh">中文</option>
-            <option value="en">英文</option>
+            <option value="zh">{t('translate.lang.zh')}</option>
+            <option value="en">{t('translate.lang.en')}</option>
           </select>
         </div>
         <div className="translate-topbar-actions">
-          <button className={`translate-config-btn ${showConfig ? 'is-open' : ''}`} onClick={() => setShowConfig(!showConfig)} title="API 配置">
+          <button className={`translate-config-btn ${showConfig ? 'is-open' : ''}`} onClick={() => setShowConfig(!showConfig)} title={t('translate.config.title')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="3"/>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -434,15 +435,15 @@ export default function TranslationTab() {
       {showConfig && (
         <div className="translate-config-panel">
           <div className="translate-config-field">
-            <label className="translate-config-label">Base URL</label>
+            <label className="translate-config-label">{t('translate.config.baseUrl')}</label>
             <input className="translate-config-input" value={config.baseURL} onChange={e => setConfig(c => ({ ...c, baseURL: e.target.value }))} placeholder="https://api.openai.com/v1" />
           </div>
           <div className="translate-config-field">
-            <label className="translate-config-label">API Key</label>
+            <label className="translate-config-label">{t('translate.config.apiKey')}</label>
             <input className="translate-config-input" type="password" value={config.apiKey} onChange={e => setConfig(c => ({ ...c, apiKey: e.target.value }))} placeholder="sk-..." />
           </div>
           <div className="translate-config-field">
-            <label className="translate-config-label">Model</label>
+            <label className="translate-config-label">{t('translate.config.model')}</label>
             <input className="translate-config-input" value={config.model} onChange={e => setConfig(c => ({ ...c, model: e.target.value }))} placeholder="gpt-4o" />
           </div>
         </div>
@@ -455,7 +456,7 @@ export default function TranslationTab() {
             className="translate-go-btn"
             onClick={handleTranslate}
             disabled={!canTranslate || loading || !configReady}
-            title="翻译"
+            title={t('translate.go.title')}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10"/>

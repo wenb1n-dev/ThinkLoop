@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import type { AuditReport, ModelConfig } from '../shared/types'
+import { useI18n } from './i18n'
 import './highlight.css'
 
 interface RoundDetail {
@@ -356,6 +357,7 @@ export default function ChatWindow({
   onExecutorModelChange, onAuditorModelChange,
   models,
 }: ChatWindowProps) {
+  const { t } = useI18n()
   const [input, setInput] = useState('')
   const [showTemplateMenu, setShowTemplateMenu] = useState(false)
   const [showExecutorMenu, setShowExecutorMenu] = useState(false)
@@ -398,8 +400,8 @@ export default function ChatWindow({
     return map
   }, [models])
 
-  const executorLabel = executorModel ? (modelLabelMap[executorModel] || executorModel) : '未选择'
-  const auditorLabel = auditorModel ? (modelLabelMap[auditorModel] || auditorModel) : '未选择'
+  const executorLabel = executorModel ? (modelLabelMap[executorModel] || executorModel) : t('composer.unselected')
+  const auditorLabel = auditorModel ? (modelLabelMap[auditorModel] || auditorModel) : t('composer.unselected')
   const executorPlaceholder = executorModel
 
   useEffect(() => {
@@ -571,11 +573,11 @@ export default function ChatWindow({
     if (missingExec || missingAud) {
       let msg = ''
       if (missingExec && missingAud) {
-        msg = '请先在下方选择「执行模型」和「审核模型」'
+        msg = t('composer.warn.bothMissing')
       } else if (missingExec) {
-        msg = '请先在下方选择「执行模型」'
+        msg = t('composer.warn.executorMissing')
       } else {
-        msg = '反思模式已开启，请选择「审核模型」（或关闭反思模式）'
+        msg = t('composer.warn.auditorMissing')
       }
 
       setWarning(msg)
@@ -627,7 +629,7 @@ export default function ChatWindow({
   }
 
   const currentTemplateName =
-    auditPrompts.find(p => p.id === currentAuditPromptId)?.name || '默认模版'
+    auditPrompts.find(p => p.id === currentAuditPromptId)?.name || t('composer.template.default')
 
   return (
     <>
@@ -657,15 +659,15 @@ export default function ChatWindow({
               </div>
               <h1 className="chat-empty-title">ThinkLoop</h1>
               <p className="chat-empty-tagline">
-                <span className="chat-empty-keywords">执行 · 审核 · 反思</span>
-                <span className="chat-empty-desc">让 AI 答案在多轮迭代中持续进化</span>
+                <span className="chat-empty-keywords">{t('empty.tagline')}</span>
+                <span className="chat-empty-desc">{t('empty.desc')}</span>
               </p>
               <a
                 href="https://github.com/wenb1n-dev/ThinkLoop"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="chat-empty-github"
-                aria-label="在 GitHub 上为 ThinkLoop 点亮 Star（新窗口打开）"
+                aria-label={t('empty.cta.aria')}
               >
                 <svg className="chat-empty-github-star" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
                   <path
@@ -676,7 +678,7 @@ export default function ChatWindow({
                     strokeLinejoin="round"
                   />
                 </svg>
-                <span>Star on GitHub</span>
+                <span>{t('empty.cta')}</span>
                 <svg className="chat-empty-github-arrow" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
                   <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -707,7 +709,7 @@ export default function ChatWindow({
               <div
                 key={msgIdx}
                 className={`anchor-dot ${activeUserIdx === msgIdx ? 'is-active' : ''}`}
-                aria-label={`问题 ${i + 1}`}
+                aria-label={t('chat.anchorDot.aria', { n: i + 1 })}
               >
                 <span aria-hidden="true">—</span>
               </div>
@@ -716,7 +718,7 @@ export default function ChatWindow({
               <div
                 className="anchor-menu"
                 role="listbox"
-                aria-label="对话问题"
+                aria-label={t('chat.anchorMenu.aria')}
                 onMouseEnter={handleAnchorMouseEnter}
                 onMouseLeave={handleAnchorMouseLeave}
               >
@@ -762,7 +764,7 @@ export default function ChatWindow({
                 type="button"
                 className="composer-warning-close"
                 onClick={() => setWarning(null)}
-                aria-label="关闭提示"
+                aria-label={t('composer.warn.close')}
               >
                 <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
                   <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -776,7 +778,7 @@ export default function ChatWindow({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="输入消息... (Enter 发送，Shift+Enter 换行)"
+              placeholder={t('composer.placeholder')}
               disabled={disabled}
               className="composer-input"
               rows={1}
@@ -790,9 +792,9 @@ export default function ChatWindow({
                   onClick={() => onReflectionToggle(!reflectionEnabled)}
                   disabled={disabled}
                   aria-pressed={reflectionEnabled}
-                  title={reflectionEnabled ? '反思模式已开启' : '反思模式已关闭'}
+                  title={reflectionEnabled ? t('composer.reflection.on') : t('composer.reflection.off')}
                 >
-                  反思模式
+                  {t('composer.reflection')}
                 </button>
                 <div className="template-picker" ref={templateWrapRef}>
                   <button
@@ -802,15 +804,15 @@ export default function ChatWindow({
                     disabled={disabled || !reflectionEnabled}
                     aria-haspopup="listbox"
                     aria-expanded={showTemplateMenu}
-                    title={`当前模版: ${currentTemplateName}`}
+                    title={`${t('composer.template.aria')}: ${currentTemplateName}`}
                   >
                     <span className="template-chip-label">{currentTemplateName}</span>
                     <span className={`template-chip-arrow ${showTemplateMenu ? 'is-open' : ''}`} aria-hidden="true">↑</span>
                   </button>
                   {showTemplateMenu && (
-                    <ul className="template-menu" role="listbox" aria-label="审核模版">
+                    <ul className="template-menu" role="listbox" aria-label={t('composer.template.aria')}>
                       {auditPrompts.length === 0 ? (
-                        <li className="template-menu-empty">暂无可用模版</li>
+                        <li className="template-menu-empty">{t('composer.template.empty')}</li>
                       ) : (
                         auditPrompts.map(ap => {
                           const selected = ap.id === currentAuditPromptId
@@ -849,14 +851,14 @@ export default function ChatWindow({
                     disabled={disabled}
                     aria-haspopup="listbox"
                     aria-expanded={showExecutorMenu}
-                    title={`执行模型: ${executorLabel}`}
+                    title={`${t('composer.executor.aria')}: ${executorLabel}`}
                   >
-                    <span className="model-chip-label">执行</span>
+                    <span className="model-chip-label">{t('composer.executor')}</span>
                     <span className={`model-chip-value${!executorModel ? ' is-unset' : ''}`}>{executorLabel}</span>
                     <span className={`template-chip-arrow ${showExecutorMenu ? 'is-open' : ''}`} aria-hidden="true">↑</span>
                   </button>
                   {showExecutorMenu && (
-                    <ul className="model-menu" role="listbox" aria-label="执行模型">
+                    <ul className="model-menu" role="listbox" aria-label={t('composer.executor.aria')}>
                       {models.map(m => {
                         const selected = m.id === executorModel
                         return (
@@ -890,14 +892,14 @@ export default function ChatWindow({
                     disabled={disabled}
                     aria-haspopup="listbox"
                     aria-expanded={showAuditorMenu}
-                    title={`审核模型: ${auditorLabel}`}
+                    title={`${t('composer.auditor.aria')}: ${auditorLabel}`}
                   >
-                    <span className="model-chip-label">审核</span>
+                    <span className="model-chip-label">{t('composer.auditor')}</span>
                     <span className={`model-chip-value${!auditorModel ? ' is-unset' : ''}`}>{auditorLabel}</span>
                     <span className={`template-chip-arrow ${showAuditorMenu ? 'is-open' : ''}`} aria-hidden="true">↑</span>
                   </button>
                   {showAuditorMenu && (
-                    <ul className="model-menu" role="listbox" aria-label="审核模型">
+                    <ul className="model-menu" role="listbox" aria-label={t('composer.auditor.aria')}>
                       {models.map(m => {
                         const selected = m.id === auditorModel
                         return (
@@ -928,9 +930,9 @@ export default function ChatWindow({
                   onClick={handleSend}
                   disabled={disabled || !input.trim()}
                   className="composer-send"
-                  aria-label="发送"
+                  aria-label={t('composer.send')}
                 >
-                  发送
+                  {t('composer.send')}
                 </button>
               </div>
             </div>

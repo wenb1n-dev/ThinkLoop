@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { useI18n } from './i18n'
 import type { ModelConfig, ChatTemplate } from '../shared/types'
 
 interface SettingsPanelProps {
@@ -24,13 +25,6 @@ interface SettingsPanelProps {
 
 type TabId = 'general' | 'models' | 'templates' | 'llm-config'
 
-const TABS: Array<{ id: TabId; label: string; icon: string }> = [
-  { id: 'general', label: '通用', icon: '⚙' },
-  { id: 'models', label: '模型角色', icon: '⇄' },
-  { id: 'llm-config', label: 'LLM 配置', icon: '🔑' },
-  { id: 'templates', label: '模版管理', icon: '📋' },
-]
-
 export default function SettingsPanel({
   open, onClose,
   maxCycles, onMaxCyclesChange,
@@ -40,6 +34,7 @@ export default function SettingsPanel({
   templates, onTemplateCreate, onTemplateUpdate, onTemplateDelete,
   models, onModelsSave,
 }: SettingsPanelProps) {
+  const { t } = useI18n()
   const [activeTab, setActiveTab] = useState<TabId>('general')
   const [templateFormMode, setTemplateFormMode] = useState<'idle' | 'create' | 'view'>('idle')
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null)
@@ -48,14 +43,12 @@ export default function SettingsPanel({
   const [templateAuditPrompt, setTemplateAuditPrompt] = useState('')
   const [templatePersist, setTemplatePersist] = useState(true)
 
-  // LLM config management state
   const [localModels, setLocalModels] = useState<ModelConfig[]>([])
   const [llmDirty, setLlmDirty] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
 
   function showToast(type: 'success' | 'error', message: string) {
     if (toastTimer.current) clearTimeout(toastTimer.current)
@@ -145,7 +138,7 @@ export default function SettingsPanel({
   }
 
   function handleDelete(id: string) {
-    if (confirm('确认删除此模版？')) {
+    if (confirm(t('settings.templates.deleteConfirm'))) {
       onTemplateDelete(id)
     }
   }
@@ -170,10 +163,10 @@ export default function SettingsPanel({
         <div className="settings-confirm-overlay" onClick={() => setShowCloseConfirm(false)}>
           <div className="settings-confirm-dialog" onClick={e => e.stopPropagation()}>
             <div className="settings-confirm-icon">!</div>
-            <div className="settings-confirm-title">未保存的更改</div>
-            <div className="settings-confirm-message">LLM 模型配置有未保存的更改，确认关闭吗？</div>
+            <div className="settings-confirm-title">{t('settings.unsaved.title')}</div>
+            <div className="settings-confirm-message">{t('settings.unsaved.message')}</div>
             <div className="settings-confirm-actions">
-              <button type="button" className="btn-secondary" onClick={() => setShowCloseConfirm(false)}>取消</button>
+              <button type="button" className="btn-secondary" onClick={() => setShowCloseConfirm(false)}>{t('settings.unsaved.cancel')}</button>
               <button
                 type="button"
                 className="btn-primary"
@@ -184,7 +177,7 @@ export default function SettingsPanel({
                   onClose()
                 }}
               >
-                确认关闭
+                {t('settings.unsaved.confirm')}
               </button>
             </div>
           </div>
@@ -200,20 +193,25 @@ export default function SettingsPanel({
           </div>
         )}
         <header className="settings-modal-header">
-          <h3 id="settings-modal-title">设置</h3>
+          <h3 id="settings-modal-title">{t('settings.title')}</h3>
           <button
             type="button"
             className="settings-modal-close"
             onClick={handleClose}
-            aria-label="关闭设置"
+            aria-label={t('settings.close.aria')}
           >
             ×
           </button>
         </header>
 
         <div className="settings-modal-body">
-          <nav className="settings-tabs" role="tablist" aria-label="设置分类">
-            {TABS.map((tab) => (
+          <nav className="settings-tabs" role="tablist" aria-label={t('settings.tabs.aria')}>
+            {[
+              { id: 'general' as TabId, label: t('settings.tab.general') },
+              { id: 'models' as TabId, label: t('settings.tab.models') },
+              { id: 'llm-config' as TabId, label: t('settings.tab.llm') },
+              { id: 'templates' as TabId, label: t('settings.tab.templates') },
+            ].map((tab) => (
               <button
                 key={tab.id}
                 role="tab"
@@ -224,10 +222,9 @@ export default function SettingsPanel({
                 className={`settings-tab ${activeTab === tab.id ? 'active' : ''}`}
                 onClick={() => setActiveTab(tab.id)}
               >
-                <span className="settings-tab-icon" aria-hidden="true">{tab.icon}</span>
                 <span className="settings-tab-label">
                   {tab.label}
-                  {tab.id === 'llm-config' && llmDirty && <span className="settings-tab-dirty-dot" aria-label="有未保存更改" />}
+                  {tab.id === 'llm-config' && llmDirty && <span className="settings-tab-dirty-dot" aria-label={t('settings.dirty.aria')} />}
                 </span>
               </button>
             ))}
@@ -241,13 +238,13 @@ export default function SettingsPanel({
                 aria-labelledby="settings-tab-general"
                 className="settings-section"
               >
-                <h4 className="settings-section-title">循环配置</h4>
+                <h4 className="settings-section-title">{t('settings.general.title')}</h4>
                 <p className="settings-section-hint">
-                  每次提问会按设定次数运行「执行 → 审核 → 反思」闭环。
+                  {t('settings.general.hint')}
                 </p>
                 <div className="settings-field">
                   <label htmlFor="cycle-count" className="settings-label">
-                    审核 / 反思循环次数
+                    {t('settings.general.cycles')}
                     <span className="settings-value-pill">{maxCycles}</span>
                   </label>
                   <input
@@ -273,35 +270,33 @@ export default function SettingsPanel({
                 aria-labelledby="settings-tab-models"
                 className="settings-section"
               >
-                <h4 className="settings-section-title">执行端 / 审核端</h4>
+                <h4 className="settings-section-title">{t('settings.models.title')}</h4>
                 <p className="settings-section-hint">
-                  两个角色相互独立，可指向同一模型。在「LLM 配置」中管理模型列表。
+                  {t('settings.models.hint')}
                 </p>
                 <div className="settings-field">
-                  <label htmlFor="executor-model" className="settings-label">执行端</label>
+                  <label htmlFor="executor-model" className="settings-label">{t('settings.models.executor')}</label>
                   <select
                     id="executor-model"
                     className="settings-select"
                     value={executorModel}
                     onChange={(e) => onExecutorModelChange(e.target.value)}
                   >
-                   {/* {models.length === 0 && <option value="">（无可用模型）</option>}*/}
-                    <option value="">-请选择-</option>
+                    <option value="">{t('settings.models.placeholder')}</option>
                     {models.map(m => (
                       <option key={m.id} value={m.id}>{m.name}</option>
                     ))}
                   </select>
                 </div>
                 <div className="settings-field">
-                  <label htmlFor="auditor-model" className="settings-label">审核端</label>
+                  <label htmlFor="auditor-model" className="settings-label">{t('settings.models.auditor')}</label>
                   <select
                     id="auditor-model"
                     className="settings-select"
                     value={auditorModel}
                     onChange={(e) => onAuditorModelChange(e.target.value)}
                   >
-                   {/* {models.length === 0 && <option value="">（无可用模型）</option>}*/}
-                    <option value="">-请选择-</option>
+                    <option value="">{t('settings.models.placeholder')}</option>
                     {models.map(m => (
                       <option key={m.id} value={m.id}>{m.name}</option>
                     ))}
@@ -317,15 +312,15 @@ export default function SettingsPanel({
                 aria-labelledby="settings-tab-llm-config"
                 className="settings-section"
               >
-                <h4 className="settings-section-title">LLM 模型配置</h4>
+                <h4 className="settings-section-title">{t('settings.llm.title')}</h4>
                 <p className="settings-section-hint">
-                  添加、编辑或删除 OpenAI-compatible 模型。修改后点击「保存模型配置」写入 <code>models.json</code>。
+                  {t('settings.llm.hint')}
                 </p>
 
                 <div className="settings-field">
-                  <label className="settings-label">已配置的模型</label>
+                  <label className="settings-label">{t('settings.llm.configured')}</label>
                   {localModels.length === 0 && (
-                    <p className="empty-hint">暂无模型配置</p>
+                    <p className="empty-hint">{t('settings.llm.empty')}</p>
                   )}
                   {localModels.map((m, idx) => {
                     return (
@@ -339,14 +334,14 @@ export default function SettingsPanel({
                               setLocalModels(prev => prev.filter(x => x.id !== m.id))
                               setLlmDirty(true)
                             }}
-                            aria-label="删除模型"
+                            aria-label={t('settings.llm.delete.aria')}
                           >
                             ×
                           </button>
                         </div>
                         <div className="llm-config-fields">
                           <div className="llm-config-field">
-                            <label>名称</label>
+                            <label>{t('settings.llm.field.name')}</label>
                             <input
                               type="text"
                               className="settings-input"
@@ -360,7 +355,7 @@ export default function SettingsPanel({
                             />
                           </div>
                           <div className="llm-config-field">
-                            <label>ID</label>
+                            <label>{t('settings.llm.field.id')}</label>
                             <input
                               type="text"
                               className="settings-input"
@@ -374,7 +369,7 @@ export default function SettingsPanel({
                             />
                           </div>
                           <div className="llm-config-field">
-                            <label>Base URL</label>
+                            <label>{t('settings.llm.field.baseUrl')}</label>
                             <input
                               type="text"
                               className="settings-input"
@@ -388,7 +383,7 @@ export default function SettingsPanel({
                             />
                           </div>
                           <div className="llm-config-field">
-                            <label>模型</label>
+                            <label>{t('settings.llm.field.model')}</label>
                             <input
                               type="text"
                               className="settings-input"
@@ -402,7 +397,7 @@ export default function SettingsPanel({
                             />
                           </div>
                           <div className="llm-config-field">
-                            <label>API Key</label>
+                            <label>{t('settings.llm.field.apiKey')}</label>
                             <div className="llm-config-api-key-row">
                               <input
                                 type="password"
@@ -425,7 +420,7 @@ export default function SettingsPanel({
                                 }}
                               />
                             </div>
-                            <p className="settings-field-hint">点击输入框自动清空，留空则不修改。</p>
+                            <p className="settings-field-hint">{t('settings.llm.apiKey.hint')}</p>
                           </div>
                         </div>
                       </div>
@@ -438,7 +433,7 @@ export default function SettingsPanel({
                       const newId = `model_${Date.now()}`
                       const newModel: ModelConfig = {
                         id: newId,
-                        name: '新模型',
+                        name: t('settings.llm.newModelDefaultName'),
                         baseURL: 'https://api.openai.com/v1',
                         apiKey: '',
                         model: 'gpt-4o',
@@ -448,7 +443,7 @@ export default function SettingsPanel({
                     }}
                     style={{ marginTop: '8px' }}
                   >
-                    + 添加模型
+                    {t('settings.llm.add')}
                   </button>
                 </div>
 
@@ -462,10 +457,10 @@ export default function SettingsPanel({
                       onModelsSave(localModels)
                       setLlmDirty(false)
                       setIsSaving(false)
-                      showToast('success', '模型配置已保存')
+                      showToast('success', t('settings.llm.savedToast'))
                     }}
                   >
-                    {isSaving ? '保存中...' : '保存模型配置'}
+                    {isSaving ? t('settings.llm.saving') : t('settings.llm.save')}
                   </button>
                 </div>
               </section>
@@ -478,49 +473,49 @@ export default function SettingsPanel({
                 aria-labelledby="settings-tab-templates"
                 className="settings-section"
               >
-                <h4 className="settings-section-title">模版管理</h4>
+                <h4 className="settings-section-title">{t('settings.templates.title')}</h4>
                 <p className="settings-section-hint">
-                  模版包含智能体提示词和审核提示词，新建对话时可选择。
+                  {t('settings.templates.hint')}
                 </p>
 
                 {templateFormMode === 'create' || templateFormMode === 'view' ? (
                   <div className="template-form">
                     {templateFormMode === 'view' && (
-                      <div className="template-view-hint">内置模版为只读查看</div>
+                      <div className="template-view-hint">{t('settings.templates.viewHint')}</div>
                     )}
                     <div className="form-field">
-                      <label className="settings-label">模版名称</label>
+                      <label className="settings-label">{t('settings.templates.field.name')}</label>
                       <input
                         type="text"
                         className="settings-input"
                         value={templateName}
                         onChange={e => setTemplateName(e.target.value)}
-                        placeholder="例如：代码审查"
+                        placeholder={t('settings.templates.field.namePlaceholder')}
                         readOnly={templateFormMode === 'view'}
                       />
                     </div>
                     <div className="form-field">
-                      <label className="settings-label">智能体提示词</label>
-                      <p className="settings-field-hint">首次对话时注入到上下文中，后续不再注入。留空则不使用。</p>
+                      <label className="settings-label">{t('settings.templates.field.agent')}</label>
+                      <p className="settings-field-hint">{t('settings.templates.field.agentHint')}</p>
                       <textarea
                         className="settings-textarea"
                         rows={4}
                         value={templateAgentPrompt}
                         onChange={e => setTemplateAgentPrompt(e.target.value)}
-                        placeholder={'你是一个代码审查专家...'}
+                        placeholder={t('settings.templates.field.agentPlaceholder')}
                         spellCheck={false}
                         readOnly={templateFormMode === 'view'}
                       />
                     </div>
                     <div className="form-field">
-                      <label className="settings-label">审核提示词</label>
-                      <p className="settings-field-hint">反思模式中用于审核的提示词，使用 {'{{TEXT}}'} 占位待审核内容。</p>
+                      <label className="settings-label">{t('settings.templates.field.audit')}</label>
+                      <p className="settings-field-hint">{t('settings.templates.field.auditHint')}</p>
                       <textarea
                         className="settings-textarea"
                         rows={6}
                         value={templateAuditPrompt}
                         onChange={e => setTemplateAuditPrompt(e.target.value)}
-                        placeholder={'审核以下代码：{{TEXT}}'}
+                        placeholder={t('settings.templates.field.auditPlaceholder')}
                         spellCheck={false}
                         readOnly={templateFormMode === 'view'}
                       />
@@ -533,17 +528,17 @@ export default function SettingsPanel({
                             checked={templatePersist}
                             onChange={e => setTemplatePersist(e.target.checked)}
                           />
-                          <span>持久化保存（重启后保留）</span>
+                          <span>{t('settings.templates.persist')}</span>
                         </label>
                       </div>
                     )}
                     <div className="settings-inline-actions">
                       <button type="button" className="btn-secondary" onClick={resetTemplateForm}>
-                        {templateFormMode === 'view' ? '返回' : '取消'}
+                        {templateFormMode === 'view' ? t('settings.templates.back') : t('settings.templates.cancel')}
                       </button>
                       {templateFormMode === 'create' && (
                         <button type="button" className="btn-primary" onClick={handleTemplateSave} disabled={!templateName.trim()}>
-                          {isEditing ? '更新' : '保存'}
+                          {isEditing ? t('settings.templates.update') : t('settings.templates.save')}
                         </button>
                       )}
                     </div>
@@ -556,22 +551,22 @@ export default function SettingsPanel({
                       onClick={() => setTemplateFormMode('create')}
                       style={{ marginBottom: '12px' }}
                     >
-                      新建模版
+                      {t('settings.templates.create')}
                     </button>
                     <div className="template-list">
                       {templates.filter(t => t.builtIn).map(tpl => (
                         <div key={tpl.id} className="template-list-item built-in">
                           <div className="template-list-info">
                             <span className="template-list-name">{tpl.name}</span>
-                            <span className="template-badge">内置</span>
+                            <span className="template-badge">{t('settings.templates.builtInBadge')}</span>
                           </div>
                           <div className="template-list-actions">
-                            <button type="button" className="btn-sm" onClick={() => handleView(tpl)}>查看</button>
+                            <button type="button" className="btn-sm" onClick={() => handleView(tpl)}>{t('settings.templates.view')}</button>
                           </div>
                         </div>
                       ))}
                       {customTemplates.length === 0 && (
-                        <p className="empty-hint">暂无自定义模版</p>
+                        <p className="empty-hint">{t('settings.templates.empty')}</p>
                       )}
                       {customTemplates.map(tpl => (
                         <div key={tpl.id} className="template-list-item">
@@ -579,8 +574,8 @@ export default function SettingsPanel({
                             <span className="template-list-name">{tpl.name}</span>
                           </div>
                           <div className="template-list-actions">
-                            <button type="button" className="btn-sm" onClick={() => handleEdit(tpl)}>编辑</button>
-                            <button type="button" className="btn-sm btn-danger" onClick={() => handleDelete(tpl.id)}>删除</button>
+                            <button type="button" className="btn-sm" onClick={() => handleEdit(tpl)}>{t('settings.templates.edit')}</button>
+                            <button type="button" className="btn-sm btn-danger" onClick={() => handleDelete(tpl.id)}>{t('settings.templates.delete')}</button>
                           </div>
                         </div>
                       ))}
@@ -594,10 +589,10 @@ export default function SettingsPanel({
 
         <footer className="settings-modal-footer">
           <span className="settings-footer-info">
-            {llmDirty && <span className="settings-footer-dirty">LLM 配置有未保存的更改</span>}
+            {llmDirty && <span className="settings-footer-dirty">{t('settings.footer.dirty')}</span>}
           </span>
           <button type="button" className="settings-modal-close-btn" onClick={handleClose}>
-            关闭
+            {t('settings.footer.close')}
           </button>
         </footer>
       </div>

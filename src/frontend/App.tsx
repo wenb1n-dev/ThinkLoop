@@ -7,6 +7,7 @@ import NewDialogModal from './NewDialogModal'
 import ProgressIndicator from './ProgressIndicator'
 import TranslationTab from './TranslationTab'
 import PromptTools from './PromptTools'
+import { useI18n, type Locale } from './i18n'
 import type { ServerMessage, AuditReport, ModelConfig, ChatTemplate, PromptItem } from '../shared/types'
 
 const STORAGE_KEY = 'chat-agent-sessions'
@@ -131,6 +132,7 @@ function saveConfigToStorage(config: StoredConfig) {
 
 export default function App({ wsUrl }: AppProps) {
   const url = wsUrl || `ws://localhost:${window.location.port === '5173' ? '3001' : window.location.port}`
+  const { t, locale, setLocale } = useI18n()
 
   const [sessions, setSessions, sessionsRef] = useSessionsWithStorage(loadSessionsFromStorage())
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -149,6 +151,17 @@ export default function App({ wsUrl }: AppProps) {
   const pendingAuditReportsMapRef = useRef<Record<string, Array<{ round: number; report: AuditReport }>>>({})
   const [pendingAssistantResponseMap, setPendingAssistantResponseMap] = useState<Record<string, string>>({})
   const pendingAssistantResponseMapRef = useRef<Record<string, string>>({})
+  const [globalError, setGlobalError] = useState<string | null>(null)
+  const globalErrorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    if (!globalError) return
+    if (globalErrorTimerRef.current) clearTimeout(globalErrorTimerRef.current)
+    globalErrorTimerRef.current = setTimeout(() => setGlobalError(null), 6000)
+    return () => {
+      if (globalErrorTimerRef.current) clearTimeout(globalErrorTimerRef.current)
+    }
+  }, [globalError])
 
   // App mode
   const [mode, setMode] = useState<'chat' | 'translate' | 'prompts'>('chat')
@@ -441,6 +454,16 @@ export default function App({ wsUrl }: AppProps) {
         setPendingAssistantResponseMap({ ...rest })
       }
     }
+
+    if (msg.type === 'error') {
+      const message = msg.message || '请求失败'
+      console.error('[Server error]', message)
+      const targetId = activeIdRef.current
+      if (targetId) {
+        setPhaseFor(targetId, 'idle')
+      }
+      setGlobalError(message)
+    }
   }
 
   const { status, send } = useWebSocket(url, { onMessage: handleServerMessage })
@@ -535,15 +558,16 @@ export default function App({ wsUrl }: AppProps) {
     const session = sessionsRef.current.find(s => s.id === id)
     if (!session) return
     const lines: string[] = []
-    const name = session.name || `对话_${new Date(session.createdAt).toLocaleDateString('zh-CN')}`
+    const localeStr = locale === 'en' ? 'en-US' : 'zh-CN'
+    const name = session.name || t('app.export.defaultName', { date: new Date(session.createdAt).toLocaleDateString(localeStr) })
     const execModelId = session.executorModel ?? executorModel
-    const assistantLabel = models.find(m => m.id === execModelId)?.name || '助手'
+    const assistantLabel = models.find(m => m.id === execModelId)?.name || (locale === 'en' ? 'Assistant' : '助手')
     lines.push(`# ${name}`)
-    lines.push(`导出时间: ${new Date().toLocaleString('zh-CN')}`)
+    lines.push(t('app.export.time', { time: new Date().toLocaleString(localeStr) }))
     lines.push('')
     for (const msg of session.messages) {
       if (msg.role === 'user') {
-        lines.push(`## 用户\n${msg.content}\n`)
+        lines.push(`## ${locale === 'en' ? 'User' : '用户'}\n${msg.content}\n`)
       } else {
         lines.push(`## ${assistantLabel}\n${msg.content}\n`)
       }
@@ -555,7 +579,7 @@ export default function App({ wsUrl }: AppProps) {
     a.download = `${name}.md`
     a.click()
     URL.revokeObjectURL(url)
-  }, [models, executorModel])
+  }, [models, executorModel, t, locale])
 
   const handleMaxCyclesChange = useCallback((value: number) => {
     send({ type: 'config:update', maxCycles: value })
@@ -695,7 +719,7 @@ export default function App({ wsUrl }: AppProps) {
                 <button
                   className="sidebar-tools-header-toggle"
                   onClick={() => setToolbarExpanded(p => !p)}
-                  title="收起"
+                  title={t('sidebar.collapse')}
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3 7v10"/>
@@ -707,7 +731,7 @@ export default function App({ wsUrl }: AppProps) {
               <button
                 className="sidebar-tools-expand-btn"
                 onClick={() => setToolbarExpanded(p => !p)}
-                title="展开"
+                title={t('sidebar.expand')}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 7v10"/>
@@ -722,7 +746,7 @@ export default function App({ wsUrl }: AppProps) {
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
               </svg>
-              {toolbarExpanded && <span>对话</span>}
+              {toolbarExpanded && <span>{t('tab.chat')}</span>}
             </button>
             <button
               className={`sidebar-tool-btn ${mode === 'translate' ? 'active' : ''}`}
@@ -733,7 +757,7 @@ export default function App({ wsUrl }: AppProps) {
                 <line x1="2" y1="12" x2="22" y2="12"/>
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
               </svg>
-              {toolbarExpanded && <span>翻译</span>}
+              {toolbarExpanded && <span>{t('tab.translate')}</span>}
             </button>
             <button
               className={`sidebar-tool-btn ${mode === 'prompts' ? 'active' : ''}`}
@@ -745,13 +769,49 @@ export default function App({ wsUrl }: AppProps) {
                 <line x1="16" y1="13" x2="8" y2="13"/>
                 <line x1="16" y1="17" x2="8" y2="17"/>
               </svg>
-              {toolbarExpanded && <span>提示词</span>}
+              {toolbarExpanded && <span>{t('tab.prompts')}</span>}
             </button>
             <div className="sidebar-tools-spacer" />
+            {toolbarExpanded ? (
+              <div className="locale-switcher" role="group" aria-label={t('locale.switcher.aria')}>
+                <button
+                  type="button"
+                  className={`locale-switcher-btn${locale === 'zh' ? ' is-active' : ''}`}
+                  onClick={() => setLocale('zh')}
+                  aria-pressed={locale === 'zh'}
+                  title={t('locale.zh')}
+                >
+                  {t('locale.zh')}
+                </button>
+                <button
+                  type="button"
+                  className={`locale-switcher-btn${locale === 'en' ? ' is-active' : ''}`}
+                  onClick={() => setLocale('en' as Locale)}
+                  aria-pressed={locale === 'en'}
+                  title={t('locale.en')}
+                >
+                  EN
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="locale-toggle-btn"
+                onClick={() => setLocale(locale === 'zh' ? 'en' as Locale : 'zh')}
+                title={locale === 'zh' ? t('locale.en') : t('locale.zh')}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="2" y1="12" x2="22" y2="12"/>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <span className="locale-toggle-badge">{locale === 'zh' ? '中' : 'EN'}</span>
+              </button>
+            )}
             <button
               className="sidebar-tools-toggle"
               onClick={() => setToolbarExpanded(p => !p)}
-              title={toolbarExpanded ? '收起' : '展开'}
+              title={toolbarExpanded ? t('sidebar.collapse') : t('sidebar.expand')}
             >
               {toolbarExpanded ? (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -764,7 +824,7 @@ export default function App({ wsUrl }: AppProps) {
                   <path d="M11 7l5 5-5 5"/>
                 </svg>
               )}
-              {toolbarExpanded && <span>收起</span>}
+              {toolbarExpanded && <span>{t('sidebar.collapse')}</span>}
             </button>
           </div>
         </div>
@@ -789,8 +849,8 @@ export default function App({ wsUrl }: AppProps) {
           <div className="sidebar-footer">
             <div className="connection-status">
               <div className="status-item">
-                <div className="status-dot connected"></div>
-                <span>WebSocket: 已连接</span>
+                <div className={`status-dot ${status}`}></div>
+                <span>{t(`status.${status}`)}</span>
               </div>
             </div>
             <button
@@ -800,8 +860,8 @@ export default function App({ wsUrl }: AppProps) {
               aria-expanded={showSettings}
             >
               <span className="settings-toggle-icon">⚙</span>
-              <span className="settings-toggle-text">设置</span>
-              <span className="settings-toggle-hint">Cycles · 模型 · 模版</span>
+              <span className="settings-toggle-text">{t('settings.title')}</span>
+              <span className="settings-toggle-hint">{t('settings.hint')}</span>
             </button>
              <SettingsPanel
               open={showSettings}
@@ -829,7 +889,7 @@ export default function App({ wsUrl }: AppProps) {
       </div>
       <div className="main-content">
         {historyCollapsed && mode === 'chat' && (
-          <div className="expand-sidebar-trigger" onClick={() => setHistoryCollapsed(false)} title="展开侧边栏">
+          <div className="expand-sidebar-trigger" onClick={() => setHistoryCollapsed(false)} title={t('sidebar.expand')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M9 6l6 6-6 6"/>
             </svg>
@@ -871,11 +931,11 @@ export default function App({ wsUrl }: AppProps) {
           ) : (
             <div className="empty-state">
               <p className="empty-state-text">
-                {sessions.length === 0 ? '创建一个新对话开始聊天' : '选择一个对话'}
+                {sessions.length === 0 ? t('app.empty.create') : t('app.empty.select')}
               </p>
               {sessions.length === 0 && (
                 <button onClick={handleCreateStart} className="chat-button">
-                  新建对话
+                  {t('sidebar.create')}
                 </button>
               )}
             </div>
@@ -901,6 +961,25 @@ export default function App({ wsUrl }: AppProps) {
         onConfirm={handleCreateConfirm}
         onCancel={handleCreateCancel}
       />
+
+      {globalError && (
+        <div className="global-error-toast" role="alert" aria-live="assertive">
+          <svg className="global-error-toast-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span className="global-error-toast-text">{globalError}</span>
+          <button
+            type="button"
+            className="global-error-toast-close"
+            onClick={() => setGlobalError(null)}
+            aria-label={t('error.toast.close')}
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   )
 }

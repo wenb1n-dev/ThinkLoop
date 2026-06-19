@@ -3733,6 +3733,71 @@ body {
   flex: 1;
 }
 
+.locale-switcher {
+  display: flex;
+  gap: 4px;
+  margin: 4px 8px;
+}
+
+.locale-switcher-btn {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.4;
+  transition: all 0.15s ease;
+}
+
+.locale-switcher-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.locale-switcher-btn.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+.locale-toggle-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.locale-toggle-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.locale-toggle-badge {
+  position: absolute;
+  bottom: 5px;
+  right: 8px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-primary);
+  pointer-events: none;
+}
+
 .sidebar-tools-toggle {
   display: flex;
   align-items: center;
