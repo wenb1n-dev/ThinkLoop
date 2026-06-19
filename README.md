@@ -1,5 +1,7 @@
 <img width="1187" height="267" alt="image" src="https://github.com/user-attachments/assets/3fc5b28a-92a3-4537-8a9d-4819502d22da" />
 
+[![简体中文](https://img.shields.io/badge/简体中文-点击查看-orange)](README.md)
+[![English](https://img.shields.io/badge/English-Click-yellow)](README.en.md)
 
 # ThinkLoop · 多功能 AI 工具箱
 
