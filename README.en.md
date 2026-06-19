@@ -1,3 +1,8 @@
+<img width="1241" height="274" alt="image" src="https://github.com/user-attachments/assets/1af281f9-717a-41bf-aa43-a28db6e13892" />
+
+[![简体中文](https://img.shields.io/badge/简体中文-点击查看-orange)](README.md)
+[![English](https://img.shields.io/badge/English-Click-yellow)](README.en.md)
+
 # ThinkLoop · Multi-purpose AI Toolkit
 
 ## Design Motivation
@@ -26,6 +31,7 @@ Thus a multi-purpose AI toolkit combining **Audit-Reflect Chat**, **AI Translati
 ---
 
 ## Feature 1: Audit-Reflect Chat
+<img width="1850" height="954" alt="image" src="https://github.com/user-attachments/assets/8a953bd8-e309-4806-809c-038c58e314f3" />
 
 ### Core Flow
 
@@ -69,6 +75,9 @@ Accessible from the sidebar footer:
 
 ## Feature 2: AI Translation
 
+<img width="1856" height="966" alt="image" src="https://github.com/user-attachments/assets/89dd9c05-a1a7-41f0-9186-3534dba20e43" />
+
+
 ### Key Features
 
 - **Text translation**: Chinese / English bidirectional with auto-detect source language
@@ -93,6 +102,9 @@ Translation API keys are encrypted using the Web Crypto API (AES-GCM) before bei
 ---
 
 ## Feature 3: Prompt Management
+<img width="1856" height="713" alt="image" src="https://github.com/user-attachments/assets/2528569d-7ae1-47e5-a43c-875d5dea4312" />
+
+
 
 ### Key Features
 
